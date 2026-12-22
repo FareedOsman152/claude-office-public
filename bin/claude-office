@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Launches Claude Office. Uses the GPU when it works; if the graphics driver
+# is broken (e.g. NVIDIA updated but not rebooted yet) it falls back to
+# software rendering so the office still opens.
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+ELECTRON="$DIR/node_modules/electron/dist/electron"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/claude-office.log"
+mkdir -p "$(dirname "$LOG")"
+
+if [ -n "$OFFICE_SOFTWARE_GL" ]; then
+  exec "$ELECTRON" "$DIR" --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-compositing "$@" >>"$LOG" 2>&1
+fi
+
+start=$(date +%s)
+"$ELECTRON" "$DIR" --no-sandbox "$@" >>"$LOG" 2>&1
+code=$?
+# Crashed within a few seconds (GPU process died) → retry without the GPU.
+if [ $code -ge 128 ] && [ $(( $(date +%s) - start )) -lt 15 ]; then
+  echo "[claude-office] GPU start failed (exit $code), retrying with software rendering" >>"$LOG"
+  exec "$ELECTRON" "$DIR" --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-compositing "$@" >>"$LOG" 2>&1
+fi
+exit $code

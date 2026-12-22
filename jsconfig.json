@@ -1,0 +1,27 @@
+{
+  // The type check (npm run typecheck): TypeScript reads the plain JavaScript
+  // and its JSDoc types. Nothing is built or written, and the app does not
+  // load this file.
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": true,
+    // Root *.js are CommonJS, renderer/*.js are ES modules (their own
+    // package.json says "type": "module"): "nodenext" reads both that way.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2024",
+    // One program for main and page: DOM types for the page, Node types for
+    // main. So the checker does not stop the page from naming a Node global.
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node"],
+    // Check .d.ts files too (TypeScript 7 skips them unless told). Skipping
+    // would also skip globals.d.ts, the project's own declarations, and a
+    // wrong name there would not be reported. The packages' .d.ts pass.
+    "skipLibCheck": false
+  },
+  // test/ is left out on purpose: the tests pass wrong types to check
+  // that the code copes with them.
+  "include": ["*.js", "globals.d.ts", "renderer/*.js", "tools/*.js", "tools/*.mjs", "bin/*.js"]
+}

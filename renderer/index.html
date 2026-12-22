@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Claude Office</title>
+  <link rel="stylesheet" href="/node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/",
+        "@xterm/xterm": "/node_modules/@xterm/xterm/lib/xterm.mjs",
+        "@xterm/addon-fit": "/node_modules/@xterm/addon-fit/lib/addon-fit.mjs",
+        "@xterm/addon-web-links": "/node_modules/@xterm/addon-web-links/lib/addon-web-links.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <!-- top bar -->
+  <header id="topbar">
+    <div class="topbar-left">
+    <button id="btn-sessions" class="btn icon-btn" title="Projects &amp; sessions (Ctrl+Shift+S)">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+    </button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="-50 -50 100 100" aria-hidden="true"><path id="brand-path" /></svg>
+      <div>
+        <div class="brand-title">Claude Office</div>
+        <div class="brand-sub" id="headcount">0 / 15 desks</div>
+      </div>
+    </div>
+    </div>
+    <div class="topbar-right">
+    <div class="profile-switch" role="group" aria-label="Claude profile"></div>
+    <button id="btn-new" class="btn primary" title="New session (Ctrl+Shift+N)">
+      <span class="plus">+</span> New session
+    </button>
+    </div>
+  </header>
+
+  <div id="hint">Click an employee to open their session · drag ⠿ to change their place · drag to turn · right-drag or arrow keys to move · scroll to zoom</div>
+  <button id="btn-group" class="btn small" title="Undo your own places: desks of one project stand together again" hidden>Group by project</button>
+  <button id="btn-view" class="btn small" title="Back to the view of the whole office (Home)">Reset view</button>
+  <div id="toast" hidden></div>
+
+  <!-- the terminal of the selected desk -->
+  <section id="panel" hidden>
+    <div class="panel-card">
+      <div class="panel-head">
+        <button id="btn-sessions2" class="btn ghost icon-btn" title="Projects &amp; sessions (Ctrl+Shift+S)">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+        </button>
+        <button id="btn-back" class="btn ghost" title="Back to the office (Ctrl+Shift+O)">← Office</button>
+        <div class="panel-who">
+          <span id="panel-dot" class="who-dot"></span>
+          <div>
+            <div id="panel-name" class="who-name"></div>
+            <div class="who-meta"><span id="panel-role"></span> · <span id="panel-cwd"></span></div>
+          </div>
+          <button type="button" id="panel-wf" class="wf-chip" title="Workflow of this desk (Ctrl+Shift+W)" hidden></button>
+        </div>
+        <div class="panel-actions">
+          <span id="panel-status" class="status"></span>
+          <button id="btn-pin" class="btn ghost small mark-btn" aria-label="Pin to the front" aria-pressed="false"></button>
+          <button id="btn-star" class="btn ghost small mark-btn" aria-label="Mark as important" aria-pressed="false"></button>
+          <button id="btn-workflow" class="btn ghost small" title="Workflow: presets, model, roles (Ctrl+Shift+W)">Workflow</button>
+          <button id="btn-agents" class="btn ghost small" title="Show / hide the agents panel (Ctrl+Shift+A)">Agents</button>
+          <button id="btn-restart" class="btn ghost small" title="Stop and resume this conversation">Restart</button>
+          <button id="btn-dismiss" class="btn ghost small danger" title="Free this desk (the conversation stays saved)">Free desk</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="terms"></div>
+        <aside id="agents"></aside>
+        <aside id="workflow" hidden></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- projects & sessions sidebar -->
+  <aside id="drawer" hidden></aside>
+
+  <!-- new session dialog -->
+  <div id="modal" hidden>
+    <form id="new-form" class="modal-card" autocomplete="off">
+      <h2>New Claude on the team</h2>
+      <p id="seat-note" class="seat-note"></p>
+
+      <label>Session name
+        <input id="f-name" required maxlength="40" placeholder="e.g. Invoice API, Study plan, Linux notes" />
+      </label>
+
+      <div class="field">
+        <span class="field-label">Role</span>
+        <div id="f-roles" class="roles"></div>
+      </div>
+
+      <div id="custom-fields" hidden>
+        <label>Role title
+          <input id="f-custom-label" maxlength="24" placeholder="e.g. Translator" />
+        </label>
+        <label>What should this Claude focus on?
+          <textarea id="f-custom-prompt" rows="2" placeholder="Instructions added to this session's system prompt"></textarea>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Workflow</span>
+        <div class="row">
+          <select id="f-workflow" title="How this Claude works. You can change it later in the Workflow tab."></select>
+          <input id="f-check" maxlength="300" placeholder="Check command, e.g. npm test" title="A command that says pass or fail. Claude runs it after changes." />
+        </div>
+        <span id="f-workflow-note" class="field-note"></span>
+      </div>
+
+      <label>Working folder
+        <div class="row">
+          <input id="f-cwd" list="recent-dirs" />
+          <button type="button" id="btn-browse" class="btn ghost small">Browse…</button>
+        </div>
+        <datalist id="recent-dirs"></datalist>
+      </label>
+
+      <p id="form-error" class="form-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel" class="btn ghost">Cancel</button>
+        <button type="submit" class="btn primary">Hire &amp; open</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/workflows.js"></script>
+  <script src="/shared.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

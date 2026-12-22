@@ -1,0 +1,1 @@
+{"agentType":"reviewer","description":"Review the parser","model":"claude-sonnet-5-5","toolUseId":"toolu_A1","spawnDepth":1,"requestShape":"foreground"}
