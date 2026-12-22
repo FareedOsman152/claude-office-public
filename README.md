@@ -13,7 +13,10 @@ written for macOS and Windows too, but nobody has run the app there yet.
 - Find every Claude Code session on this machine and resume it at a desk.
 - Keep a Personal and a Work office apart, each with its own 15 desks.
 
-The full list is under [Features](#features).
+![The 3D office: ten Claude employees at their desks, grouped by project on coloured mats, and five free desks behind them](assets/screenshots/office.png)
+
+The full list is under [Features](#features), and more pictures are under
+[Screenshots](#screenshots).
 
 This is an unofficial project, not affiliated with or endorsed by Anthropic.
 Claude is a trademark of Anthropic.
@@ -113,6 +116,33 @@ More on this is under
 | Linux | Tried: the app is used here, and the tests run here |
 | macOS | App not tried yet: nobody has run it on a Mac. The tests pass there (GitHub Actions, see Development) |
 | Windows | App not tried yet: nobody has run it on Windows. `npm test` does not finish there yet (see [BUGS.md](BUGS.md)): in GitHub Actions every test that ran passed, also the ones that start a real terminal, but the last test files did not run. No test runs `main.js` there (those tests need `pty_helper.py`), so its Windows path is checked only by reading the code until someone runs the app |
+
+## Screenshots
+
+The projects sidebar: every session, grouped by project folder, with a search box.
+
+![The office with the projects sidebar open on the left, listing four projects and their sessions](assets/screenshots/office-and-sessions.png)
+
+An open session: the terminal on the left, the main Claude and its sub-agents on
+the right.
+
+![An open session with the terminal on the left and the Agents panel on the right, with a 3D orbit and a card for each agent](assets/screenshots/session-agents.png)
+
+The Workflow tab: the presets, the steps, the check command and the main agent's
+settings.
+
+![The Workflow tab with the preset "Plan, build, review" chosen and its steps: plan, you approve, build, check, review](assets/screenshots/workflow.png)
+
+The roles in a workflow: each has its own model, effort and access.
+
+![Role cards for Planner, Programmer, Tester and Reviewer, with the labels Enforced, Default and Instruction](assets/screenshots/workflow-roles.png)
+
+The New session window: a name, a role, a workflow and a working folder.
+
+![The New session window with the name "Checkout page", the role Programmer and the folder ~/Projects/shop-api](assets/screenshots/new-session.png)
+
+All pictures show the fake Claude used for tests (`tools/fake-claude.js`) and
+made-up sessions.
 
 ## Features
 
